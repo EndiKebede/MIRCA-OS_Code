@@ -1,38 +1,87 @@
-﻿# A Global Open-Source Dataset of Monthly Irrigated and Rainfed Cropped Areas (MIRCA-OS) for the 21st Century
-This dataset is an update of MIRCA2000. Utilizing a data library of subnational crop-specific irrigated and rainfed harvested area statistics combined with global gridded land cover products, we developed a global gridded (5-arcminute) irrigated and rainfed cropped area (MIRCA-OS) dataset for the years 2000 to 2015 for 23 crop classes.
+# A Global Open-Source Dataset of Monthly Irrigated and Rainfed Cropped Areas (MIRCA-OS) for the 21st Century
 
-This repository provides all the necessary code to downscale subnational harvested area statistics to 5-arcminute resolution grid cell areas.
+MIRCA-OS is an update of MIRCA2000. Using a library of subnational crop-specific irrigated and rainfed harvested-area statistics combined with global gridded land-cover products, we developed a global gridded (5-arcminute) dataset of irrigated and rainfed cropped areas for 23 crop classes for the years 2000 to 2015.
 
-## Repository Overview
+This repository provides the code used to downscale subnational harvested-area statistics to 5-arcminute grid cells, mosaic the results into global maps, and validate them.
 
-This repository is organized into two primary sections. The first section, located in the data/ directory, contains all the input datasets that were used to generate the MIRCA-OS dataset. The second section, found in the code/ directory, includes Jupyter notebooks that were used for generating and validating the MIRCA-OS dataset. This code is structured into four main components: preprocessing, downscaling, mosaicking, and validation.
+## Repository overview
 
-## Preprocessing
+```text
+code/
+  Final_downscaling_framework.zip   Command-line downscaling framework (recommended starting point)
+  Pre-Processing.ipynb              Grid-cell area, clipping/reprojection, crop calendar extraction
+  Downscaling_Functions.ipynb       Functions for the original notebook implementation
+  Main_Downscaling_Code.ipynb       Driver for the original notebook implementation
+  Mosaicking.ipynb                  Per-unit rasters -> global monthly and annual maps
+  Validation-*.ipynb, US-Validation.ipynb,
+  Europe validation.ipynb, Brazil_validation-.ipynb
+                                    Validation against global and regional datasets
+```
 
-We used several gridded input datasets, including the GAEZ annual harvested area gridded map (HA), the area equipped for irrigation (AEI), the HYDE cropland extent (CE), crop calendar, and the area of each grid cell. [In this part of the code](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Pre-Processing.ipynb):
+Input datasets are not included in this repository. The published MIRCA-OS dataset and its inputs are available on HydroShare (see [Data citation](#data-citation)).
 
--We generated a five arcminute grid cell area in hectares.
+## Downscaling framework (command line)
 
--Clipped and reprojected all input datasets according to the target area.
+`code/Final_downscaling_framework.zip` contains a standalone Python implementation of the hierarchical seven-step downscaling algorithm (`mirca_downscale.py`). It is a cleaned-up, reproducible version of the notebook workflow, designed to run on a workstation or an HPC cluster. Unzip it and see its own `README.md` for full details.
 
--Extracted the planting and maturity month of each spatial unit from the gridded crop calendar.
+**What it does**
 
-## Downscaling
-The downscaling code is organized into two separate files: one contains all the [functions](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Downscaling_Functions.ipynb) developed for the downscaling process, and the other is the [main script](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Main_Downscaling_Code.ipynb) that implements these functions. This part of the code provides detailed Python-based language code used to downscale national/subnational statistics to 5-arcminute resolution grid cells. The procedure includes:
+- Allocates administrative crop-calendar demands to the global 5-arcminute grid (4320 × 2160, EPSG:4326), in hectares, for 2000, 2005, 2010, 2015 and 2020.
+- Allocates irrigated records first, then rainfed records. Within each, crops are ranked by type (perennial, other perennial, fodder, annual, other annual), then by descending growing area.
+- Runs four irrigated steps (I1–I4) and three rainfed steps (R5–R7). Monthly irrigated area is capped by the area equipped for irrigation (AEI), and combined monthly area by physical grid-cell area. Cropland extent (CLE) and annual harvested area (AH) are preferential constraints, relaxed in ordered sub-passes when necessary.
+- Records unallocated demand and deviations from the reference areas, and can reconcile overlapping administrative units.
 
--Uploading the crop calendar.
+**Scope.** This framework is the baseline implementation *before* the selective AEI adjustment and crop-area recovery steps. It does not perform demand-based AEI expansion, calendar shortening or selective recovery, so its output is not identical to the published MIRCA-OS Version 3 product. It has been tested on synthetic inputs and has not been rerun globally on the production data.
 
--Sorting the areas based on ranking priority.
+**Quick start**
 
--Following seven distinct iterative and sequential steps: four to allocate irrigated areas and three for rainfed areas.
+```bash
+unzip Final_downscaling_framework.zip && cd MIRCA-OS_pre_AEI_scaling
+python -m pip install -r requirements.txt
+python mirca_downscale.py selftest
+python test_downscaling.py
 
-While downscaling, the highest priority was given to ensure the sum of crop-specific irrigated areas at each grid cell is lower than or equal to the AEI. For any harvested area that remained to be allocated within the administration unit after meeting this highest priority, we then spatially distributed these harvested areas to maximize the consistency of each grid's crop-specific irrigated and rainfed areas with CE and HA.
+ROOT=/path/to/MIRCA-OS      # input data (layout described in the framework README)
+RUN=/path/to/new_run        # new output directory
+python mirca_downscale.py prep  --root "$ROOT" --run "$RUN" --years 2015
+for shard in $(seq 0 199); do
+    python mirca_downscale.py run --run "$RUN" --year 2015 --shard "$shard" || exit 1
+done
+python mirca_downscale.py merge  --run "$RUN" --year 2015 --reconcile-overlaps
+python mirca_downscale.py report --run "$RUN" --years 2015
+```
 
-## Mosaicking
-The downscaling code will generate a TIFF file for each spatial unit according to their unit code. [This part of the code](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Mosaicking.ipynb) enables the mosaicking of the rasters to generate a global map. Besides the code that is used to convert the monthly aggregated TIFF files into annual TIFF files is also included in this section.
+The 200 shards are independent and can be submitted as scheduler array tasks.
 
-## Validation
-The MIRCA-OS dataset has been validated against all available global and regional crop-specific irrigation area datasets. Global validation was done against [the MIRCA2000 dataset](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Validation-Global_MIRCA2000.ipynb) and [the GloRice (I) dataset]( https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Validation-Global-GlORICE(I).ipynb), while regional validation was performed against [EIM2010](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Europe%20validation.ipynb), and national-level validation was done against the [MIRAD-CropScape](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/US-Validation.ipynb) and [GLAD datasets](https://github.com/MIRCA-OS/MIRCA-OS_Code/blob/main/code/Brazil_validation-.ipynb). Details of the validation codes are summarized in this section.
+**Outputs** include 12-band monthly irrigated and rainfed GeoTIFFs per crop, annual harvested-area diagnostics, allocation logs, QA reports and a run-level `global_QA_summary.csv`.
+
+## Original notebook workflow
+
+The notebooks document the workflow as it was originally developed. Paths are hard-coded to the authors' machines and need to be edited before use.
+
+### Pre-processing
+
+We used several gridded inputs: the GAEZ annual harvested-area map (HA), area equipped for irrigation (AEI), HYDE cropland extent (CE), a gridded crop calendar, and the area of each grid cell. [Pre-Processing.ipynb](code/Pre-Processing.ipynb):
+
+- generates a 5-arcminute grid-cell area raster in hectares;
+- clips and reprojects all inputs to each target area;
+- extracts the planting and maturity month of each spatial unit from the gridded crop calendar.
+
+### Downscaling
+
+[Downscaling_Functions.ipynb](code/Downscaling_Functions.ipynb) contains the functions and [Main_Downscaling_Code.ipynb](code/Main_Downscaling_Code.ipynb) runs them. The procedure loads the crop calendar, ranks crops by priority, and runs seven sequential steps: four for irrigated and three for rainfed areas. The highest priority is that the sum of crop-specific irrigated areas in each grid cell does not exceed the AEI. Remaining area is then distributed to keep each cell's irrigated and rainfed areas consistent with CE and HA.
+
+### Mosaicking
+
+Downscaling writes one raster per spatial unit, named by unit code. [Mosaicking.ipynb](code/Mosaicking.ipynb) mosaics these into global maps and converts monthly rasters into annual ones.
+
+### Validation
+
+MIRCA-OS was validated against available global and regional crop-specific irrigated-area datasets:
+
+- Global: [MIRCA2000](code/Validation-Global_MIRCA2000.ipynb) and [GloRice (I)](code/Validation-Global-GlORICE(I).ipynb)
+- Regional: [EIM2010 (Europe)](code/Europe%20validation.ipynb)
+- National: [MIRAD-CropScape (United States)](code/US-Validation.ipynb) and [GLAD (Brazil)](code/Brazil_validation-.ipynb)
 
 ## Contributors
 
@@ -40,15 +89,16 @@ Endalkachew Abebe Kebede
 
 Kevin Ong’are Oluoch
 
-Kyle Frankel Davis 
+Kyle Frankel Davis
 
 ## Contact
 
-Please contact Endalkachew Kebede (endiabe@udel.edu) or Kyle Davis (kfdavis@udel.edu) for any questions.
+Please contact Endalkachew Kebede (endiabe@udel.edu) or Kyle Davis (kfdavis@udel.edu) with any questions.
 
-## Data Citation
+## Data citation
+
 Kebede, E., K. O. Oluoch, S. Siebert, P. Mehta, S. Hartman, J. Jägermeyr, D. Ray, T. Ali, K. A. Brauman, Q. Deng, W. Xie, K. F. Davis (2024). A global open-source dataset of monthly irrigated and rainfed cropped areas (MIRCA-OS) for the 21st century, HydroShare, https://doi.org/10.4211/hs.60a890eb841c460192c03bb590687145
 
-## Report Citation 
+## Report citation
 
-Kebede, E.A., Oluoch, K.O., Siebert, S. et al. A global open-source dataset of monthly irrigated and rainfed cropped areas (MIRCA-OS) for the 21st century. Sci Data 12, 208 (2025). https://doi.org/10.1038/s41597-024-04313-w 
+Kebede, E.A., Oluoch, K.O., Siebert, S. et al. A global open-source dataset of monthly irrigated and rainfed cropped areas (MIRCA-OS) for the 21st century. Sci Data 12, 208 (2025). https://doi.org/10.1038/s41597-024-04313-w
