@@ -1,4 +1,4 @@
-<img width="1284" height="942" alt="image" src="https://github.com/user-attachments/assets/3715b859-c586-47af-8cf8-0e0ed84be8c7" /># A Global Open-Source Dataset of Monthly Irrigated and Rainfed Cropped Areas (MIRCA-OS) for the 21st Century
+# A Global Open-Source Dataset of Monthly Irrigated and Rainfed Cropped Areas (MIRCA-OS) for the 21st Century
 
 MIRCA-OS is an update of MIRCA2000. Using a library of subnational crop-specific irrigated and rainfed harvested-area statistics combined with global gridded land-cover products, we developed a global gridded (5-arcminute) dataset of irrigated and rainfed cropped areas for 23 crop classes for the years 2000 to 2015.
 
