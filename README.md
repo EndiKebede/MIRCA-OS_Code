@@ -31,8 +31,6 @@ Input datasets are not included in this repository. The published MIRCA-OS datas
 - Runs four irrigated steps (I1–I4) and three rainfed steps (R5–R7). Monthly irrigated area is capped by the area equipped for irrigation (AEI), and combined monthly area by physical grid-cell area. Cropland extent (CLE) and annual harvested area (AH) are preferential constraints, relaxed in ordered sub-passes when necessary.
 - Records unallocated demand and deviations from the reference areas, and can reconcile overlapping administrative units.
 
-**Scope.** This framework is the baseline implementation *before* the selective AEI adjustment and crop-area recovery steps. It does not perform demand-based AEI expansion, calendar shortening or selective recovery, so its output is not identical to the published MIRCA-OS Version 3 product. It has been tested on synthetic inputs and has not been rerun globally on the production data.
-
 **Quick start**
 
 ```bash
@@ -41,7 +39,7 @@ python -m pip install -r requirements.txt
 python mirca_downscale.py selftest
 python test_downscaling.py
 
-ROOT=/path/to/MIRCA-OS      # input data (layout described in the framework README)
+ROOT=/path/to/MIRCA-OS      # input data 
 RUN=/path/to/new_run        # new output directory
 python mirca_downscale.py prep  --root "$ROOT" --run "$RUN" --years 2015
 for shard in $(seq 0 199); do
@@ -50,8 +48,7 @@ done
 python mirca_downscale.py merge  --run "$RUN" --year 2015 --reconcile-overlaps
 python mirca_downscale.py report --run "$RUN" --years 2015
 ```
-
-The 200 shards are independent and can be submitted as scheduler array tasks.
+The 200 shards are independent and can be submitted on HPC as scheduler array tasks.
 
 **Outputs** include 12-band monthly irrigated and rainfed GeoTIFFs per crop, annual harvested-area diagnostics, allocation logs, QA reports and a run-level `global_QA_summary.csv`.
 
