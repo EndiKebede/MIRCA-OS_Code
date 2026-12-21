@@ -1,4 +1,4 @@
-# A Global Open-Source Dataset of Monthly Irrigated and Rainfed Cropped Areas (MIRCA-OS) for the 21st Century
+<img width="1284" height="942" alt="image" src="https://github.com/user-attachments/assets/3715b859-c586-47af-8cf8-0e0ed84be8c7" /># A Global Open-Source Dataset of Monthly Irrigated and Rainfed Cropped Areas (MIRCA-OS) for the 21st Century
 
 MIRCA-OS is an update of MIRCA2000. Using a library of subnational crop-specific irrigated and rainfed harvested-area statistics combined with global gridded land-cover products, we developed a global gridded (5-arcminute) dataset of irrigated and rainfed cropped areas for 23 crop classes for the years 2000 to 2015.
 
@@ -18,8 +18,7 @@ code/
                                     Validation against global and regional datasets
 ```
 
-Input datasets are not included in this repository. The published MIRCA-OS dataset and its inputs are available on HydroShare (see [Data citation](#data-citation)).
-
+Input datasets are not included in this repository. The published MIRCA-OS dataset and its inputs are available on HydroShare (see https://www.hydroshare.org/resource/96425f0d848940d2b3797e8d031c4fed/)
 ## Downscaling framework (command line)
 
 `code/Final_downscaling_framework.zip` contains a standalone Python implementation of the hierarchical seven-step downscaling algorithm (`mirca_downscale.py`). It is a cleaned-up, reproducible version of the notebook workflow, designed to run on a workstation or an HPC cluster. Unzip it and see its own `README.md` for full details.
@@ -94,7 +93,7 @@ Please contact Endalkachew Kebede (endiabe@udel.edu) or Kyle Davis (kfdavis@udel
 
 ## Data citation
 
-Kebede, E., K. O. Oluoch, S. Siebert, P. Mehta, S. Hartman, J. Jägermeyr, D. Ray, T. Ali, K. A. Brauman, Q. Deng, W. Xie, K. F. Davis (2024). A global open-source dataset of monthly irrigated and rainfed cropped areas (MIRCA-OS) for the 21st century, HydroShare, https://doi.org/10.4211/hs.60a890eb841c460192c03bb590687145
+Kebede, E., K. O. Oluoch, S. Siebert, P. Mehta, S. Hartman, J. Jägermeyr, D. Ray, T. Ali, K. A. Brauman, Q. Deng, W. Xie, K. F. Davis (2024). A global open-source dataset of monthly irrigated and rainfed cropped areas (MIRCA-OS) for the 21st century, HydroShare, https://www.hydroshare.org/resource/96425f0d848940d2b3797e8d031c4fed/
 
 ## Report citation
 
