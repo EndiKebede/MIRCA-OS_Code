@@ -40,7 +40,7 @@ Endalkachew Abebe Kebede
 
 Kevin Ong’are Oluoch
 
-Dr. Kyle Frankel Davis 
+Kyle Frankel Davis 
 
 ## Contact
 
